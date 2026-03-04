@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>">
+    <link rel="apple-touch-icon" href="icon.png">
+    <title>✈️ 找不到回頭路：福岡失心瘋之旅</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        [v-cloak] { display: none !important; }
+        :root { --bear-brown: #5D4037; --bear-orange: #F9A633; --bear-cream: #FFF5E1; --bear-white: #FFFFFF; --food-red: #E63946; --buy-orange: #E76F51; --nav-blue: #4A90E2; --check-green: #27AE60; }
+        body { margin: 0; padding: 0; background-color: var(--bear-cream); color: var(--bear-brown); font-family: 'M PLUS Rounded 1c', sans-serif; line-height: 1.6; }
+        #app { max-width: 500px; margin: 0 auto; min-height: 100vh; background-color: var(--bear-cream); box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        header { background: var(--bear-orange); color: white; padding: 18px; font-size: 1.1rem; font-weight: 700; text-align: center; border-radius: 0 0 20px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        nav { display: flex; background: var(--bear-white); border-bottom: 2px solid #F0D4B2; position: sticky; top: 62px; z-index: 99; overflow-x: auto; white-space: nowrap; }
+        .nav-item { flex: 1; min-width: 70px; text-align: center; padding: 12px 8px; font-size: 13px; font-weight: 700; color: #8A7F77; cursor: pointer; border-bottom: 3px solid transparent; }
+        .nav-item.active { color: var(--bear-orange); border-bottom: 3px solid var(--bear-orange); }
+        .content { padding: 15px; padding-bottom: 80px; }
+        .card { background: var(--bear-white); border-radius: 15px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-left: 6px solid var(--bear-orange); position: relative; }
+        .item-photo { width: 100%; height: 200px; object-fit: cover; border-radius: 12px; margin: 10px 0; background-color: #eee; border: 1px solid #f0f0f0; }
+        .tag { font-size: 11px; padding: 4px 8px; border-radius: 8px; color: white; font-weight: 700; }
+        .tag-交通 { background: var(--nav-blue); } .tag-美食 { background: var(--food-red); } .tag-購物 { background: var(--buy-orange); } .tag-景點 { background: #5E9E5E; } .tag-住宿 { background: #9B59B6; }
+        .nav-btn { background: #EDF4FA; color: var(--nav-blue); border: 1px solid var(--nav-blue); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; }
+        .guide-box { background: #FFF9E6; border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 13px; border-left: 4px solid var(--bear-orange); color: #795548; }
+        .vjw-btn { display: block; width: 100%; background: #2C3E50; color: white; text-align: center; padding: 14px; border-radius: 10px; text-decoration: none; font-weight: bold; margin-top: 10px; }
+        .type-btn { flex: 1; padding: 10px; border: 1px solid #DDD; background: #EEE; cursor: pointer; font-weight: bold; border-radius: 8px; }
+        .type-btn.active { background: var(--bear-orange); color: white; }
+    </style>
+</head>
+<body>
+    <div id="app" v-cloak>
+        <header>✈️ 找不到回頭路：福岡失心瘋之旅</header>
+        <nav>
+            <div class="nav-item" :class="{ active: activeTab === 'itinerary' }" @click="activeTab = 'itinerary'">📅 行程</div>
+            <div class="nav-item" :class="{ active: activeTab === 'souvenir' }" @click="activeTab = 'souvenir'">🎁 必買</div>
+            <div class="nav-item" :class="{ active: activeTab === 'info' }" @click="activeTab = 'info'">✈️ 資訊</div>
+            <div class="nav-item" :class="{ active: activeTab === 'packing' }" @click="activeTab = 'packing'">🧳 檢查</div>
+            <div class="nav-item" :class="{ active: activeTab === 'coupon' }" @click="activeTab = 'coupon'">🎫 優惠券</div>
+            <div class="nav-item" :class="{ active: activeTab === 'wallet' }" @click="activeTab = 'wallet'">💰 記帳</div>
+        </nav>
+
+        <div class="content">
+            <div v-show="activeTab === 'itinerary'">
+                <div v-for="day in itinerary" :key="day.id" style="margin-bottom: 20px;">
+                    <div @click="day.showDetails = !day.showDetails" class="card" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                        <h2 style="font-size: 17px; margin: 0;">{{ day.dateLabel }} {{ day.title }}</h2>
+                        <span>{{ day.showDetails ? '▲' : '▼' }}</span>
+                    </div>
+                    <div v-show="day.showDetails" style="padding-top: 10px; margin-left: 10px; border-left: 2px dashed #F0D4B2;">
+                        <div v-for="item in day.items" :key="item.name" class="card" style="border-left: none; border-top: 5px solid var(--bear-orange);">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                                <span class="tag" :class="'tag-' + item.type">{{ item.type }}</span>
+                                <button v-if="item.location" class="nav-btn" @click.stop="openNav(item.location)">📍 導覽</button>
+                            </div>
+                            <h3 style="margin:5px 0; font-size:16px;">{{ item.time }} {{ item.name }}</h3>
+                            <img v-if="item.image" :src="item.image" class="item-photo" loading="lazy">
+                            <p style="font-size:14px; color:#555;" v-html="item.desc"></p>
+                            <div v-if="item.guide" class="guide-box" v-html="item.guide"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-show="activeTab === 'souvenir'">
+                <div v-for="item in souvenirs" :key="item.name" class="card" style="border-left-color: var(--buy-orange);">
+                    <div style="display:flex; justify-content:space-between;">
+                        <span class="tag tag-購物">必買重點</span>
+                        <button class="nav-btn" @click="openNav(item.location)">📍 導覽</button>
+                    </div>
+                    <h3 style="margin:5px 0;">{{ item.name }}</h3>
+                    <img v-if="item.image" :src="item.image" class="item-photo" style="height:150px;" loading="lazy">
+                    <div style="font-size:13px; background:#FFF5E6; padding:10px; border-radius:8px;">
+                        ⏰ 營業：{{ item.hours }}<br>💰 參考：{{ item.price }}<br>
+                        <span style="color:#d35400; font-weight:bold;">📝 推薦：{{ item.reason }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div v-show="activeTab === 'info'">
+                <div class="card" style="border-left-color: #9B59B6;">
+                    <h3>🏨 飯店住宿</h3>
+                    <p>Cross Life 博多柳橋 <button class="nav-btn" @click="openNav('Cross Life Hotel Hakata Yanagibashi')">導航</button></p>
+                    <p style="font-size:13px; color:#666;">福岡県福岡市中央区春吉1-6-5</p>
+                </div>
+                <a href="https://vjw-lp.digital.go.jp/" target="_blank" class="vjw-btn">✈️ Visit Japan Web 入境 QR</a>
+            </div>
+
+            <div v-show="activeTab === 'packing'">
+                <div class="card" style="border-left-color: var(--check-green);">
+                    <h3>🧳 隨身檢查表</h3>
+                    <div v-for="(check, index) in packingList" :key="index" style="display:flex; align-items:center; padding:10px 0; border-bottom:1px solid #f5f5f5;" @click="check.done = !check.done">
+                        <input type="checkbox" v-model="check.done">
+                        <span :class="{ 'checked-text': check.done }" style="margin-left:10px; font-size:15px;">{{ check.text }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div v-show="activeTab === 'coupon'">
+                <div class="card" style="border-left-color: var(--food-red);">
+                    <h3>大國藥妝 Daikoku</h3>
+                    <a href="https://www.daikokudrug.com/cp/taiwan_en/" target="_blank" class="vjw-btn">開啟電子優惠券</a>
+                </div>
+                <div class="card" style="border-left-color: #F1C40F;">
+                    <h3>唐吉訶德 Donki</h3>
+                    <a href="https://www.donki.com.tw/coupon.php" target="_blank" class="vjw-btn" style="background:#856404;">開啟官方電子券</a>
+                </div>
+            </div>
+
+            <div v-show="activeTab === 'wallet'">
+                <div class="card" style="border-left-color: #F1C40F;">
+                    <div style="display:flex; gap:8px; margin-bottom:12px;">
+                        <button class="type-btn" :class="{active: newExpense.category === 'self'}" @click="newExpense.category = 'self'">🙋 自己買</button>
+                        <button class="type-btn" :class="{active: newExpense.category === 'friend'}" @click="newExpense.category = 'friend'">🤝 幫代購</button>
+                    </div>
+                    <input v-model="newExpense.name" placeholder="內容" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; margin-bottom:10px;">
+                    <div style="display:flex; gap:8px;">
+                        <input v-model.number="newExpense.priceJPY" placeholder="日幣 ¥" type="number" style="flex:1; padding:10px; border:1px solid #ddd; border-radius:8px;">
+                        <button @click="addExpense" style="background:var(--bear-orange); color:white; border:none; padding:0 20px; border-radius:10px;">＋</button>
+                    </div>
+                    <div style="margin-top:15px; max-height: 200px; overflow-y: auto;">
+                        <div v-for="(exp, index) in expenses" :key="index" style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed #eee;">
+                            <span>{{ exp.name }} ({{ exp.category === 'self' ? '自' : '代' }})</span>
+                            <span>¥ {{ exp.priceJPY }} <span @click="removeExpense(index)" style="color:red; cursor:pointer; margin-left:5px;">✖</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, onMounted, watch } = Vue;
+        createApp({
+            setup() {
+                const activeTab = ref('itinerary');
+                const expenses = ref([]);
+                const newExpense = ref({ name: '', priceJPY: null, category: 'self' });
+                const packingList = ref([
+                    { text: '📕 實體護照 (重要！)', done: false },
+                    { text: '📲 VJW 入境 QR Code', done: false },
+                    { text: '💴 日幣現金/交通卡', done: false },
+                    { text: '🔋 行動電源', done: false }
+                ]);
+
+                const itinerary = ref([
+                    { id: 1, dateLabel: 'Day 1 (4/19)', title: '抵達福岡', showDetails: true, items: [
+                        { type: '住宿', time: '19:30', name: '飯店 Check-in', desc: 'Cross Life 博多柳橋', location: '福岡県福岡市中央区春吉1-6-5' },
+                        { type: '美食', time: '21:00', name: '一蘭 本社總本店', desc: '中洲地標拉麵', location: '一蘭 本社總本店', image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Ichiran_Hakata_Station_20141122.jpg/640px-Ichiran_Hakata_Station_20141122.jpg', guide: '💡 建議深夜去可避開排隊。' }
+                    ]},
+                    { id: 2, dateLabel: 'Day 2 (4/20)', title: '由布院之旅', showDetails: false, items: [
+                        { type: '交通', time: '10:11', name: '由布院之森', desc: '觀光特急列車', location: '博多駅', image: 'https://www.jrkyushu.co.jp/chinese/train/img/yufuin_no_mori_img01.jpg', guide: '🍱 需官網提前預約限量便當。' },
+                        { type: '景點', time: '13:00', name: '金鱗湖', desc: '由布院絕景', location: '金鱗湖', image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Lake_Kinrin_01.jpg/640px-Lake_Kinrin_01.jpg' }
+                    ]},
+                    { id: 3, dateLabel: 'Day 3 (4/21)', title: '糸島絕景', showDetails: false, items: [
+                        { type: '景點', time: '11:00', name: '櫻井二見浦', desc: '白色鳥居', location: '櫻井二見浦', image: 'https://www.crossroadfukuoka.jp/storage/sample/11790/H6x5Gj8h7F7Vl4W6f4V9k1p8F0v3B6.jpg', guide: '📸 經典海上鳥居必拍。' }
+                    ]},
+                    { id: 4, dateLabel: 'Day 4 (4/22)', title: '天神購物', showDetails: false, items: [
+                        { type: '景點', time: '10:30', name: 'LaLaport 鋼彈', desc: '1:1 實體鋼彈', location: 'LaLaport 福岡', image: 'https://mitsui-shopping-park.com/lalaport/fukuoka/en/img/ogp.jpg', guide: '🤖 每整點有演出。' }
+                    ]},
+                    { id: 5, dateLabel: 'Day 5 (4/23)', title: '最後衝刺', showDetails: false, items: [
+                        { type: '景點', time: '10:30', name: '太宰府天滿宮', desc: '學問之神', location: '太宰府天滿宮', image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Dazaifu_Tenmangu_01.jpg/640px-Dazaifu_Tenmangu_01.jpg', guide: '🐂 摸牛頭開智慧。' },
+                        { type: '購物', time: '16:00', name: '博多阪急 AMANBERRY', desc: '人氣夾心', location: '博多阪急', image: 'https://pbs.twimg.com/media/F9-e_L9bwAA9wHk.jpg', guide: '⚠️ 下午極易售完。' }
+                    ]}
+                ]);
+
+                const souvenirs = ref([
+                    { name: '🍓 AMANBERRY 草莓夾心', hours: '10:00-20:00', price: '¥1,296~', location: '博多阪急', reason: '目前福岡最火紅的排隊伴手禮。', image: 'https://pbs.twimg.com/media/F9-e_L9bwAA9wHk.jpg' },
+                    { name: '🍡 如水庵 筑紫餅', hours: '10:00-20:00', price: '¥800~', location: '博多車站伴手禮區', reason: '福岡在地人也愛的黃豆粉軟Q蕨餅。' },
+                    { name: '🍪 Menbei 明太子仙貝', hours: '10:00-20:00', price: '¥540~', location: '博多車站', reason: '鹹脆香辣，超具福岡代表性。', image: 'https://www.fukutaro.co.jp/wp-content/uploads/2021/05/item_menbei_plane.jpg' },
+                    { name: '🍰 治一郎 年輪蛋糕', hours: '10:00-20:30', price: '¥1,400~', location: '福岡PARCO', reason: '極致濕潤不乾口的口感。', image: 'https://jiichiro.com/img/product/baumkuchen/img01.jpg' },
+                    { name: '🍮 福砂屋 蜂蜜蛋糕', hours: '10:00-20:00', price: '¥1,188~', location: '博多阪急', reason: '底部的粗糖顆粒是其美味精髓。', image: 'https://www.fukusaya.co.jp/img/product/img_item_01.jpg' }
+                ]);
+
+                const openNav = (loc) => window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(loc), '_blank');
+                const addExpense = () => { if (newExpense.value.name && newExpense.value.priceJPY) { expenses.value.unshift({ ...newExpense.value }); newExpense.value.name = ''; newExpense.value.priceJPY = null; } };
+                const removeExpense = (i) => expenses.value.splice(i, 1);
+                onMounted(() => { const e = localStorage.getItem('f_exp_v56'); if (e) expenses.value = JSON.parse(e); });
+                watch(expenses, (v) => localStorage.setItem('f_exp_v56', JSON.stringify(v)), { deep: true });
+
+                return { activeTab, itinerary, souvenirs, packingList, newExpense, expenses, openNav, addExpense, removeExpense };
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>
